@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TTS Builder</title>
+  <link rel="icon" href="/static/icon.png" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">T</span>
+      <div>
+        <h1>TTS Builder</h1>
+        <p>Local batch voice generation</p>
+      </div>
+    </div>
+    <div class="statusline" id="statusline">Checking ffmpeg…</div>
+  </header>
+
+  <main class="layout">
+    <section class="card composer">
+      <h2>1 · Text</h2>
+      <textarea id="text" rows="9" placeholder="Paste the document text here…"></textarea>
+      <div class="row">
+        <label class="filebtn">
+          <input id="text-file" type="file" accept=".txt,.md,.markdown,.docx,.csv" hidden />
+          <span>Upload .txt / .docx</span>
+        </label>
+        <span id="text-file-name" class="muted small"></span>
+        <span class="spacer"></span>
+        <span id="char-count" class="muted small">0 chars</span>
+      </div>
+
+      <div class="grid2">
+        <label><span>Job name</span><input id="job-name" type="text" placeholder="Chapter 1" /></label>
+        <label>
+          <span>Engine</span>
+          <select id="engine"></select>
+        </label>
+      </div>
+      <p id="engine-help" class="hint"></p>
+
+      <h2>2 · Voice</h2>
+      <div class="grid2">
+        <label>
+          <span>Reference voice</span>
+          <select id="voice"></select>
+        </label>
+        <label><span>Language</span>
+          <select id="language">
+            <option value="en">English</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="it">Italian</option>
+            <option value="pt">Portuguese</option>
+            <option value="pl">Polish</option>
+            <option value="tr">Turkish</option>
+            <option value="ru">Russian</option>
+            <option value="nl">Dutch</option>
+            <option value="cs">Czech</option>
+            <option value="ar">Arabic</option>
+            <option value="zh-cn">Chinese</option>
+            <option value="ja">Japanese</option>
+            <option value="ko">Korean</option>
+            <option value="hi">Hindi</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="record-box">
+        <button id="record-voice" class="secondary" type="button">● Record a 10-second voice sample</button>
+        <span id="record-status" class="muted small"></span>
+        <p class="hint">Read one sentence naturally. The sample is saved as your reference voice.</p>
+        <label id="record-transcript-wrap" class="stack hidden">
+          <span>What you said in the sample (F5 needs this exact text)</span>
+          <textarea id="record-ref-text" rows="2" placeholder="Type the sentence you read…"></textarea>
+        </label>
+      </div>
+
+      <div id="ref-text-wrap" class="hidden">
+        <label class="stack">
+          <span>Reference transcript <em>(F5 needs the exact words in the clip)</em></span>
+          <textarea id="ref-text" rows="3" placeholder="Type what is said in the reference audio…"></textarea>
+        </label>
+      </div>
+
+      <details class="upload">
+        <summary>Add a reference voice</summary>
+        <div class="grid2">
+          <label><span>Name</span><input id="voice-name" type="text" placeholder="Dad" /></label>
+          <label><span>Audio (6–20 s)</span><input id="voice-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" /></label>
+        </div>
+        <label class="stack">
+          <span>Reference transcript (optional for XTTS, required for F5)</span>
+          <textarea id="voice-ref-text" rows="2"></textarea>
+        </label>
+        <button id="voice-upload" class="secondary" type="button">Upload voice</button>
+      </details>
+
+      <h2>3 · Generate</h2>
+      <details class="advanced">
+        <summary>Advanced</summary>
+        <div class="grid4">
+          <label><span>Speed</span><input id="speed" type="number" value="1.0" step="0.05" min="0.5" max="2" /></label>
+          <label><span>Temperature</span><input id="temperature" type="number" placeholder="default" step="0.05" /></label>
+          <label><span>F5 NFEs</span><input id="nfe" type="number" placeholder="32" step="1" /></label>
+          <label><span>Chars/chunk</span><input id="max-chars" type="number" value="320" step="20" min="120" max="800" /></label>
+        </div>
+      </details>
+
+      <button id="generate" class="primary">Start batch job</button>
+      <p id="model-note" class="hint warn hidden">
+        First run: the XTTS voice model (~1.8 GB) downloads when the first job
+        starts. Keep the app open and connected; this can take 10–20 minutes.
+      </p>
+      <p class="hint">
+        Batch mode: everything is synthesized to <code>outputs/&lt;job&gt;/audio.mp3</code>.
+        Closing this tab is safe; reopen the app to resume queued jobs.
+      </p>
+    </section>
+
+    <section class="card jobs-card">
+      <div class="card-head">
+        <h2>Jobs</h2>
+        <button id="refresh" class="ghost small" type="button">Refresh</button>
+      </div>
+      <div id="jobs" class="jobs"></div>
+      <div id="player-wrap" class="player hidden">
+        <div class="row">
+          <strong id="player-title">Preview</strong>
+          <button id="player-close" class="ghost small" type="button">Close</button>
+        </div>
+        <audio id="player" controls preload="none"></audio>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+name: Build TTS Builder for Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build Installer
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy -Scope Process Bypass
+          .\build_windows.ps1 -SkipModel
+          if (!(Test-Path .\dist\TTSBuilder-Setup.exe)) {
+            throw "TTSBuilder-Setup.exe was not produced."
+          }
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: TTSBuilder-windows
+          path: |
+            dist/TTSBuilder-Setup.exe
+            dist/TTSBuilder-Portable.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tts-builder-build-${{ github.run_number }}
+          name: TTS Builder build ${{ github.run_number }}
+          body: |
+            Windows build of TTS Builder.
+
+            Download `TTSBuilder-Setup.exe` and run it. The first job downloads
+            the XTTS voice model (~1.8 GB) because this CI build skips bundling it.
+          files: |
+            dist/TTSBuilder-Setup.exe
+            dist/TTSBuilder-Portable.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

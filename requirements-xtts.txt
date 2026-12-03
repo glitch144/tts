@@ -1,0 +1,5 @@
+# Extra dependency for the XTTS-v2 clone engine.
+# Install a CPU torch build first (see README-WINDOWS.md), then:
+#   pip install -r requirements-xtts.txt
+-r requirements.txt
+coqui-tts>=0.25

@@ -1,0 +1,4 @@
+# Desktop window launcher (optional; browser mode works without it).
+# On Windows this uses Edge WebView2.
+-r requirements.txt
+pywebview>=5

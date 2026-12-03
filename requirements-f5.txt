@@ -1,0 +1,6 @@
+# Extra dependency for the F5-TTS clone engine (higher quality, needs the
+# reference transcript). Install a CPU torch build first (see README-WINDOWS.md),
+# then:
+#   pip install -r requirements-f5.txt
+-r requirements.txt
+f5-tts
